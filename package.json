@@ -15,7 +15,8 @@
     "clean": "pnpm -r clean",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish"
+    "ci:publish": "pnpm -r publish --no-git-checks",
+    "release": "pnpm build && pnpm ci:publish"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.11",

@@ -1,35 +1,28 @@
-name: Publish @apnasite-studio Packages
+name: Release @apnasite-studio Packages
 
-# Auto-bumps changed package versions and publishes them to GitHub Packages
-# whenever master moves. Packages with no changes are left alone.
+# Opens a "Version Packages" pull request when changesets land on master, and
+# publishes the bumped packages once that PR is merged. The bot never commits
+# directly to master, so local branches never diverge because of a release.
 on:
   push:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      bump_all:
-        description: "Bump every package instead of only the changed ones"
-        type: boolean
-        default: false
 
-# Never let two publishes race for the same version.
 concurrency:
-  group: publish-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
-    # Extra guard so automated version-bump commits never re-trigger this job
-    if: "!startsWith(github.event.head_commit.message, 'chore: bump')"
+  release:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # Required so the bot can commit the bumped package.json back
-      packages: write
+      contents: write # Create the release branch, commit versions, push tags
+      pull-requests: write # Open/update the Version Packages PR
+      packages: write # Publish to GitHub Packages
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: master
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -55,38 +48,17 @@ jobs:
       - name: Build packages
         run: pnpm build
 
-      # Only packages touched since the previous commit are bumped; workspace
-      # dependents are included so their `workspace:*` range resolves to the
-      # new version. Root build config changes bump everything.
-      - name: Bump changed package versions
+      # With pending changesets this opens/updates the Version Packages PR.
+      # With none (i.e. that PR was just merged) it runs the publish command.
+      # `pnpm -r publish` rewrites `workspace:*` to real versions and skips
+      # versions that already exist in the registry.
+      - name: Create release PR or publish
+        uses: changesets/action@v1
+        with:
+          version: pnpm changeset version
+          publish: pnpm ci:publish
+          commit: "chore: release packages"
+          title: "chore: release packages"
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          BEFORE_SHA: ${{ github.event.before }}
-          BUMP_ALL: ${{ inputs.bump_all }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          if [ "$BUMP_ALL" = "true" ]; then
-            node scripts/bump-versions.mjs
-          elif [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            node scripts/bump-versions.mjs --changed "HEAD^"
-          else
-            node scripts/bump-versions.mjs --changed "$BEFORE_SHA"
-          fi
-
-          git add packages/*/package.json
-          if git diff --staged --quiet; then
-            echo "No version changes to commit"
-            exit 0
-          fi
-          git commit -m "chore: bump changed package versions [skip ci]"
-          git push origin HEAD:master
-
-      # pnpm checks the registry and skips versions that already exist, so a
-      # retried run is safe. A no-change push still runs publish, but every
-      # package is skipped.
-      - name: Publish to GitHub Packages
-        run: pnpm --filter "@apnasite-studio/*" publish --no-git-checks
-        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
