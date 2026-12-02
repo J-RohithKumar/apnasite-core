@@ -12,6 +12,19 @@ export function createBrowserSupabase(url: string, anonKey: string): SupabaseCli
   return client;
 }
 
+export function hasBrowserSupabaseEnv(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+}
+
+export function optionalBrowserSupabaseFromEnv(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return null;
+  return createBrowserSupabase(url, anonKey);
+}
+
 export function browserSupabaseFromEnv(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

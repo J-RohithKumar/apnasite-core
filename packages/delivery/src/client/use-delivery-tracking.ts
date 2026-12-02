@@ -51,7 +51,10 @@ export function useDeliveryTracking({
   const [error, setError] = useState<Error | null>(null);
 
   const load = useCallback(async () => {
-    if (!enabled) return;
+    if (!enabled || !token) {
+      setLoading(false);
+      return;
+    }
     try {
       const { data: raw, error: rpcError } = await supabase.rpc("track_delivery", {
         p_token: token,

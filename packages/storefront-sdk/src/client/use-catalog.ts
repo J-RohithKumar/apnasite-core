@@ -42,6 +42,13 @@ export function useCatalog({
   const [error, setError] = useState<Error | null>(null);
 
   const load = useCallback(async () => {
+    if (!outletId) {
+      setCategories([]);
+      setItems([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
 

@@ -58,7 +58,10 @@ export function useOrderTracking({
   const [error, setError] = useState<Error | null>(null);
 
   const load = useCallback(async () => {
-    if (!enabled || !trackingToken) return;
+    if (!enabled || !trackingToken) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const { data, error: rpcError } = await supabase.rpc("track_order", {

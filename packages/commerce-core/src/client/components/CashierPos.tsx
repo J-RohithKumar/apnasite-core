@@ -3,10 +3,34 @@
 import { useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatPaise } from "../../shared/money";
-import type { CatalogItem, OrderChannel } from "../../shared/types";
-import { placeOrder } from "../commands";
+import type {
+  CatalogItem,
+  OrderChannel,
+  Payment,
+  PaymentMethod,
+} from "../../shared/types";
+import { issueInvoice, placeOrder, recordPayment } from "../commands";
 import { useCart } from "../use-cart";
 import { itemImageUrl, useCatalog } from "../use-catalog";
+
+export interface CompletedSale {
+  orderId: string;
+  orderNumber: number;
+  totalPaise: number;
+  payment: Payment;
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+}
+
+export interface CashierPosPaymentOptions {
+  /** Show the payment step after the order is written. Defaults to false. */
+  enabled?: boolean;
+  /** Payment methods the counter accepts. Defaults to cash, card and UPI. */
+  methods?: PaymentMethod[];
+  /** Issue the gapless invoice immediately after capture. Defaults to true. */
+  issueInvoice?: boolean;
+  onCompleted?: (sale: CompletedSale) => void;
+}
 
 export interface CashierPosProps {
   supabase: SupabaseClient;
@@ -14,8 +38,208 @@ export interface CashierPosProps {
   outletName?: string;
   channel?: Extract<OrderChannel, "walk_in_pos" | "website">;
   mediaBaseUrl?: string;
+  /** Customer captured by the cashier. Optional for anonymous walk-ins. */
+  customer?: { name?: string; phone?: string; gstin?: string };
   onOrderCreated?: (orderId: string) => void;
+  /** Enables the post-order payment + invoice flow. */
+  payment?: CashierPosPaymentOptions;
+  /** Receipt route, e.g. `(orderId) => `/pos/receipt/${orderId}``. */
+  receiptHref?: (orderId: string) => string;
   className?: string;
+}
+
+interface PendingOrder {
+  orderId: string;
+  orderNumber: number;
+  totalPaise: number;
+}
+
+const METHOD_LABELS: Partial<Record<PaymentMethod, string>> = {
+  cash: "Cash",
+  card: "Card",
+  upi: "UPI",
+  razorpay: "Razorpay",
+  wallet: "Wallet",
+  credit: "Credit (pay later)",
+};
+
+function PaymentDialog({
+  supabase,
+  order,
+  methods,
+  shouldIssueInvoice,
+  onComplete,
+  onClose,
+}: {
+  supabase: SupabaseClient;
+  order: PendingOrder;
+  methods: PaymentMethod[];
+  shouldIssueInvoice: boolean;
+  onComplete: (sale: CompletedSale) => void;
+  onClose: () => void;
+}) {
+  const [method, setMethod] = useState<PaymentMethod>(methods[0] ?? "cash");
+  const [tendered, setTendered] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [requestId] = useState(() => newRequestId());
+
+  const tenderedPaise =
+    method === "cash"
+      ? Math.round((Number(tendered) || order.totalPaise / 100) * 100)
+      : null;
+
+  const submit = async () => {
+    if (busy) return;
+    if (method === "cash" && (tenderedPaise ?? 0) < order.totalPaise) {
+      setError("Cash tendered is less than the amount due.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const payment = await recordPayment(supabase, {
+        orderId: order.orderId,
+        method,
+        amountPaise: order.totalPaise,
+        clientRequestId: requestId,
+        tenderedPaise,
+      });
+
+      let invoiceId: string | null = null;
+      let invoiceNumber: string | null = null;
+      if (shouldIssueInvoice) {
+        invoiceId = await issueInvoice(supabase, order.orderId);
+        const { data } = await supabase
+          .from("invoices")
+          .select("invoice_number")
+          .eq("id", invoiceId)
+          .maybeSingle();
+        invoiceNumber = data?.invoice_number ?? null;
+      }
+
+      onComplete({
+        orderId: order.orderId,
+        orderNumber: order.orderNumber,
+        totalPaise: order.totalPaise,
+        payment,
+        invoiceId,
+        invoiceNumber,
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not record the payment.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6">
+      <div className="w-full max-w-md rounded-t-2xl bg-[var(--apna-surface,#fff)] p-5 shadow-2xl sm:rounded-2xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--apna-muted,#64748b)]">
+              Order #{order.orderNumber}
+            </p>
+            <h3 className="mt-1 text-lg font-semibold text-[var(--apna-text,#0f172a)]">
+              Collect {formatPaise(order.totalPaise)}
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg px-2 py-1 text-sm text-[var(--apna-muted,#64748b)] hover:bg-black/5"
+          >
+            Pay later
+          </button>
+        </div>
+
+        <fieldset className="mt-5">
+          <legend className="text-xs font-semibold uppercase tracking-wide text-[var(--apna-muted,#64748b)]">
+            Payment method
+          </legend>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {methods.map((entry) => (
+              <button
+                key={entry}
+                type="button"
+                onClick={() => setMethod(entry)}
+                className={`rounded-xl border px-3 py-2 text-sm font-semibold ${
+                  method === entry
+                    ? "border-[var(--apna-primary,#0f172a)] bg-[var(--apna-primary,#0f172a)] text-[var(--apna-primary-contrast,#fff)]"
+                    : "border-[var(--apna-border,#e2e8f0)] text-[var(--apna-text,#0f172a)]"
+                }`}
+              >
+                {METHOD_LABELS[entry] ?? entry}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        {method === "cash" ? (
+          <div className="mt-5">
+            <label className="text-xs font-semibold uppercase tracking-wide text-[var(--apna-muted,#64748b)]">
+              Cash tendered
+            </label>
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              inputMode="decimal"
+              value={tendered}
+              onChange={(event) => setTendered(event.target.value)}
+              placeholder={(order.totalPaise / 100).toFixed(2)}
+              className="mt-2 w-full rounded-xl border border-[var(--apna-border,#e2e8f0)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[var(--apna-primary,#0f172a)]"
+            />
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setTendered((order.totalPaise / 100).toFixed(2))}
+                className="rounded-lg border border-[var(--apna-border,#e2e8f0)] px-2 py-1 text-xs"
+              >
+                Exact
+              </button>
+              {[500, 1000, 2000].map((note) => (
+                <button
+                  key={note}
+                  type="button"
+                  onClick={() => setTendered(String(note))}
+                  className="rounded-lg border border-[var(--apna-border,#e2e8f0)] px-2 py-1 text-xs"
+                >
+                  ₹{note}
+                </button>
+              ))}
+            </div>
+            {tenderedPaise != null && tenderedPaise >= order.totalPaise ? (
+              <p className="mt-2 text-xs text-[var(--apna-muted,#64748b)]">
+                Change: {formatPaise(tenderedPaise - order.totalPaise)}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {error ? (
+          <p className="mt-4 rounded-lg bg-[var(--apna-danger,#dc2626)]/10 p-2 text-xs text-[var(--apna-danger,#dc2626)]">
+            {error}
+          </p>
+        ) : null}
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void submit()}
+          className={`${buttonBase} mt-5 w-full bg-[var(--apna-primary,#0f172a)] py-3 text-base text-[var(--apna-primary-contrast,#fff)]`}
+        >
+          {busy ? "Recording…" : `Take payment · ${formatPaise(order.totalPaise)}`}
+        </button>
+        <p className="mt-2 text-center text-[11px] text-[var(--apna-muted,#64748b)]">
+          {shouldIssueInvoice
+            ? "The invoice number is allocated on the server after payment."
+            : "Payment is recorded against the order."}
+        </p>
+      </div>
+    </div>
+  );
 }
 
 const buttonBase =
@@ -201,7 +425,10 @@ export function CashierPos({
   outletName = "Counter",
   channel = "walk_in_pos",
   mediaBaseUrl,
+  customer,
   onOrderCreated,
+  payment,
+  receiptHref,
   className = "",
 }: CashierPosProps) {
   const { categories, items, loading, error } = useCatalog({
@@ -216,6 +443,12 @@ export function CashierPos({
   const [busy, setBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingOrder | null>(null);
+  const [completed, setCompleted] = useState<CompletedSale | null>(null);
+
+  const paymentMethods = payment?.methods?.length
+    ? payment.methods
+    : (["cash", "card", "upi"] as PaymentMethod[]);
 
   const visibleItems = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -233,16 +466,32 @@ export function CashierPos({
     if (cart.lines.length === 0 || busy) return;
     setBusy(true);
     setCheckoutError(null);
+    setCompleted(null);
     try {
       const orderId = await placeOrder(supabase, {
         outletId,
         channel,
         lines: cart.toOrderLines(),
         clientRequestId: newRequestId(),
+        customer,
       });
       cart.clear();
       setLastOrderId(orderId);
       onOrderCreated?.(orderId);
+
+      if (payment?.enabled) {
+        const { data, error } = await supabase
+          .from("orders")
+          .select("order_number, total_paise")
+          .eq("id", orderId)
+          .single();
+        if (error) throw error;
+        setPending({
+          orderId,
+          orderNumber: Number(data?.order_number ?? 0),
+          totalPaise: Number(data?.total_paise ?? 0),
+        });
+      }
     } catch (cause) {
       setCheckoutError(cause instanceof Error ? cause.message : "Could not place the order.");
     } finally {
@@ -419,16 +668,16 @@ export function CashierPos({
         <footer className="space-y-3 border-t border-[var(--apna-border,#e2e8f0)] p-4">
           <dl className="space-y-1 text-sm">
             <div className="flex justify-between">
-              <dt className="text-[var(--apna-muted,#64748b)]">Subtotal</dt>
+              <dt className="text-[var(--apna-muted,#64748b)]">Taxable value</dt>
               <dd className="font-medium">{formatPaise(cart.subtotalPaise)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[var(--apna-muted,#64748b)]">Tax (preview)</dt>
+              <dt className="text-[var(--apna-muted,#64748b)]">GST</dt>
               <dd className="font-medium">{formatPaise(cart.taxPaise)}</dd>
             </div>
             <div className="flex justify-between border-t border-dashed border-[var(--apna-border,#e2e8f0)] pt-2 text-base">
               <dt className="font-semibold">Total</dt>
-              <dd className="font-semibold">{formatPaise(cart.subtotalPaise)}</dd>
+              <dd className="font-semibold">{formatPaise(cart.totalPaise)}</dd>
             </div>
           </dl>
 
@@ -437,9 +686,32 @@ export function CashierPos({
               {checkoutError}
             </p>
           ) : null}
-          {lastOrderId ? (
-            <p className="rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700">
+          {completed ? (
+            <div className="space-y-1 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">
+              <p className="font-semibold">
+                Paid {formatPaise(completed.totalPaise)} · Order #{completed.orderNumber}
+              </p>
+              {completed.invoiceNumber ? <p>Invoice {completed.invoiceNumber}</p> : null}
+              <div className="flex items-center gap-3 pt-1">
+                {receiptHref ? (
+                  <a
+                    href={receiptHref(completed.orderId)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline"
+                  >
+                    Print receipt
+                  </a>
+                ) : null}
+                <button type="button" onClick={() => setCompleted(null)} className="underline">
+                  New sale
+                </button>
+              </div>
+            </div>
+          ) : lastOrderId ? (
+            <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
               Order placed · {lastOrderId.slice(0, 8)}
+              {payment?.enabled ? " · payment pending" : ""}
             </p>
           ) : null}
 
@@ -449,7 +721,7 @@ export function CashierPos({
             onClick={() => void checkout()}
             className={`${buttonBase} w-full bg-[var(--apna-primary,#0f172a)] py-3 text-base text-[var(--apna-primary-contrast,#fff)]`}
           >
-            {busy ? "Placing…" : `Charge ${formatPaise(cart.subtotalPaise)}`}
+            {busy ? "Placing…" : `Charge ${formatPaise(cart.totalPaise)}`}
           </button>
           <p className="text-center text-[11px] text-[var(--apna-muted,#64748b)]">
             Prices and tax are recalculated on the server.
@@ -462,6 +734,21 @@ export function CashierPos({
           item={configuring}
           onClose={() => setConfiguring(null)}
           onAdd={(options) => cart.addItem(configuring, options)}
+        />
+      ) : null}
+
+      {pending ? (
+        <PaymentDialog
+          supabase={supabase}
+          order={pending}
+          methods={paymentMethods}
+          shouldIssueInvoice={payment?.issueInvoice !== false}
+          onClose={() => setPending(null)}
+          onComplete={(sale) => {
+            setPending(null);
+            setCompleted(sale);
+            payment?.onCompleted?.(sale);
+          }}
         />
       ) : null}
     </div>

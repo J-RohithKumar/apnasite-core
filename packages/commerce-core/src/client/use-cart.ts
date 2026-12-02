@@ -56,9 +56,12 @@ export interface UseCartOptions {
 export interface UseCartResult {
   lines: CartLine[];
   count: number;
+  /** Sum of taxable values. `subtotalPaise + taxPaise === totalPaise`. */
   subtotalPaise: number;
   taxablePaise: number;
   taxPaise: number;
+  /** What the customer actually pays, including tax and round-off-free totals. */
+  totalPaise: number;
   addItem: (
     item: CatalogItem,
     options?: { variantId?: string | null; modifierIds?: string[]; quantity?: number; notes?: string },
@@ -146,9 +149,9 @@ export function useCart({ outletId, persist = true }: UseCartOptions): UseCartRe
   );
 
   const totals = useMemo(() => {
-    let subtotal = 0;
     let taxable = 0;
     let tax = 0;
+    let total = 0;
     for (const line of state.lines) {
       const gross = line.unitPricePaise * line.quantity;
       const split = splitLineTax({
@@ -158,19 +161,20 @@ export function useCart({ outletId, persist = true }: UseCartOptions): UseCartRe
         priceIncludesTax: line.priceIncludesTax,
         intraState: true,
       });
-      subtotal += split.totalPaise;
       taxable += split.taxablePaise;
       tax += split.cgstPaise + split.sgstPaise + split.igstPaise + split.cessPaise;
+      total += split.totalPaise;
     }
-    return { subtotal, taxable, tax };
+    return { taxable, tax, total };
   }, [state.lines]);
 
   return {
     lines: state.lines,
     count: state.lines.reduce((sum, line) => sum + line.quantity, 0),
-    subtotalPaise: totals.subtotal,
+    subtotalPaise: totals.taxable,
     taxablePaise: totals.taxable,
     taxPaise: totals.tax,
+    totalPaise: totals.total,
     addItem,
     setQuantity: (key, quantity) => dispatch({ type: "quantity", key, quantity }),
     removeLine: (key) => dispatch({ type: "remove", key }),

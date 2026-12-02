@@ -61,6 +61,7 @@ interface RawItem {
   price_includes_tax: boolean;
   base_price_paise: number;
   image_key: string | null;
+  metadata: Record<string, unknown> | null;
   is_published: boolean;
   is_active: boolean;
   sort_order: number;
@@ -96,6 +97,13 @@ export function useCatalog({
   const [error, setError] = useState<Error | null>(null);
 
   const load = useCallback(async () => {
+    if (!outletId) {
+      setCategories([]);
+      setItems([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -103,7 +111,7 @@ export function useCatalog({
         .from("catalog_items")
         .select(
           `id, outlet_id, category_id, kind, name, slug, description, hsn_sac_code, tax_rate_id,
-           price_includes_tax, base_price_paise, image_key, is_published, is_active, sort_order,
+           price_includes_tax, base_price_paise, image_key, metadata, is_published, is_active, sort_order,
            tax_rates ( rate_bps, cess_bps ),
            catalog_variants ( id, item_id, name, sku, price_paise, is_default, is_active ),
            catalog_item_modifier_groups ( modifier_groups ( id, outlet_id, name, min_select, max_select, is_required,
@@ -179,6 +187,7 @@ export function useCatalog({
             priceIncludesTax: row.price_includes_tax,
             basePricePaise: row.base_price_paise,
             imageKey: row.image_key,
+            metadata: row.metadata ?? {},
             isPublished: row.is_published,
             isActive: row.is_active,
             sortOrder: row.sort_order,

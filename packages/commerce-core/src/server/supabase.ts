@@ -33,6 +33,19 @@ export function supabasePublicEnv(
   };
 }
 
+export function hasSupabaseEnv(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+}
+
+export async function createOptionalServerSupabase(
+  env: Record<string, string | undefined> = process.env,
+): Promise<SupabaseClient | null> {
+  if (!hasSupabaseEnv(env)) return null;
+  return createServerSupabase(env);
+}
+
 /**
  * User-scoped client for Server Components, Server Actions and Route Handlers.
  * Reads the Supabase auth cookies and honours RLS.

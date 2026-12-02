@@ -9,7 +9,7 @@ import type {
 /** PostgREST select string for a storefront-safe catalog read. */
 export const STOREFRONT_CATALOG_SELECT = `id, outlet_id, category_id, kind, name, slug, description,
   hsn_sac_code, tax_rate_id, price_includes_tax, base_price_paise, image_key,
-  is_published, is_active, sort_order,
+  metadata, is_published, is_active, sort_order,
   tax_rates ( rate_bps, cess_bps ),
   catalog_variants ( id, item_id, name, sku, price_paise, is_default, is_active ),
   catalog_item_modifier_groups ( modifier_groups ( id, outlet_id, name, min_select, max_select, is_required,
@@ -58,6 +58,7 @@ export interface RawCatalogItem {
   price_includes_tax: boolean;
   base_price_paise: number;
   image_key: string | null;
+  metadata: Record<string, unknown> | null;
   is_published: boolean;
   is_active: boolean;
   sort_order: number;
@@ -134,6 +135,7 @@ export function mapStorefrontItem(row: RawCatalogItem): CatalogItem {
     priceIncludesTax: row.price_includes_tax,
     basePricePaise: row.base_price_paise,
     imageKey: row.image_key,
+    metadata: row.metadata ?? {},
     isPublished: row.is_published,
     isActive: row.is_active,
     sortOrder: row.sort_order,

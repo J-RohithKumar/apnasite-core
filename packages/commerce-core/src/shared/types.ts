@@ -134,6 +134,8 @@ export interface CatalogItem {
   priceIncludesTax: boolean;
   basePricePaise: number;
   imageKey: string | null;
+  /** Free-form merchandising data: veg flag, spice level, badges, etc. */
+  metadata: Record<string, unknown>;
   isPublished: boolean;
   isActive: boolean;
   sortOrder: number;
