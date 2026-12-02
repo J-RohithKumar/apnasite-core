@@ -1,6 +1,6 @@
 {
   "name": "@apnasite/commerce-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Domain-agnostic catalog, GST billing, POS and KDS primitives for apnasite clients",
   "license": "UNLICENSED",
   "repository": {
@@ -10,7 +10,11 @@
   },
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "supabase", "README.md"],
+  "files": [
+    "dist",
+    "supabase",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/shared/index.d.ts",
@@ -69,11 +73,21 @@
     "react-dom": "^18.3.1 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@supabase/ssr": { "optional": false },
-    "@supabase/supabase-js": { "optional": false },
-    "next": { "optional": true },
-    "react": { "optional": true },
-    "react-dom": { "optional": true }
+    "@supabase/ssr": {
+      "optional": false
+    },
+    "@supabase/supabase-js": {
+      "optional": false
+    },
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@supabase/ssr": "^0.5.2",
