@@ -1103,11 +1103,14 @@ create or replace function public.place_customer_order(
   p_place_of_supply text default null,
   p_notes text default null
 )
-returns uuid
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_order_id uuid;
+  v_result jsonb;
 begin
   if p_client_request is null then
     raise exception 'client_request_id_required' using errcode = '22023';
@@ -1117,10 +1120,25 @@ begin
     raise exception 'outlet_not_found' using errcode = '22023';
   end if;
 
-  return app.create_order_impl(
+  v_order_id := app.create_order_impl(
     p_outlet, 'website', p_lines, p_client_request, p_customer,
     p_place_of_supply, p_notes, auth.uid(), true
   );
+
+  select jsonb_build_object(
+    'order_id', o.id,
+    'order_number', o.order_number,
+    'status', o.status,
+    'payment_status', o.payment_status,
+    'total_paise', o.total_paise,
+    'tracking_token', o.tracking_token,
+    'placed_at', o.placed_at
+  )
+  into v_result
+  from public.orders o
+  where o.id = v_order_id;
+
+  return v_result;
 end;
 $$;
 

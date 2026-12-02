@@ -8,7 +8,7 @@ export class PosCommandError extends Error {
 
   constructor(
     readonly command: string,
-    readonly cause: unknown,
+    override readonly cause: unknown,
   ) {
     super(`POS command failed: ${command}`);
     this.name = "PosCommandError";

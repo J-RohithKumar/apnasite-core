@@ -14,7 +14,7 @@ export class CommerceRpcError extends Error {
 
   constructor(
     readonly operation: string,
-    readonly cause: unknown,
+    override readonly cause: unknown,
   ) {
     super(`commerce RPC failed: ${operation}`);
     this.name = "CommerceRpcError";

@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Razorpay, exact-amount UPI and settlement reconciliation for apnasite clients",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/apnasite/apnasite-core.git",
+    "directory": "packages/payments"
+  },
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "README.md"],

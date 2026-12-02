@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { formatPaise } from "../shared/money";
-import type { CatalogItem, OrderChannel } from "../shared/types";
-import { placeOrder } from "./commands";
-import { useCart } from "./use-cart";
-import { itemImageUrl, useCatalog } from "./use-catalog";
+import { formatPaise } from "../../shared/money";
+import type { CatalogItem, OrderChannel } from "../../shared/types";
+import { placeOrder } from "../commands";
+import { useCart } from "../use-cart";
+import { itemImageUrl, useCatalog } from "../use-catalog";
 
 export interface CashierPosProps {
   supabase: SupabaseClient;

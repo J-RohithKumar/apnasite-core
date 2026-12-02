@@ -307,8 +307,22 @@ begin
 end;
 $$;
 
-create or replace function public.clock_out(
-  p_lat double precision default null,
+create or replace function public.my_open_attendance()
+returns public.attendance_sessions
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select *
+  from public.attendance_sessions a
+  where a.staff_id = app.current_staff_id()
+    and a.clock_out_at is null
+  order by a.clock_in_at desc
+  limit 1;
+$$;
+
+create or replace function public.clock_out(  p_lat double precision default null,
   p_lng double precision default null,
   p_accuracy_m integer default null,
   p_source public.attendance_source default 'mobile'
@@ -814,6 +828,9 @@ revoke all on function public.clock_out(
 grant execute on function public.clock_out(
   double precision, double precision, integer, public.attendance_source
 ) to authenticated;
+
+revoke all on function public.my_open_attendance() from public;
+grant execute on function public.my_open_attendance() to authenticated;
 
 revoke all on function public.flag_attendance_session(uuid, text) from public;
 grant execute on function public.flag_attendance_session(uuid, text) to authenticated;

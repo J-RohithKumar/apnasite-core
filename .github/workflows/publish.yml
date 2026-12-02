@@ -1,7 +1,16 @@
-name: Publish Packages
+name: Publish @apnasite Packages
+
+# Publishes every non-private workspace package under @apnasite/* to GitHub
+# Packages whenever main (or the legacy master branch) moves.
 on:
   push:
-    branches: [master]
+    branches: [main, master]
+  workflow_dispatch:
+
+# Never let two publishes race for the same version.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -10,17 +19,36 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
         with:
-          version: 9
-      - uses: actions/setup-node@v4
+          version: 9.12.3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@apnasite'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm --filter "@apnasite/*" publish --no-git-checks
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@apnasite"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build packages
+        run: pnpm build
+
+      # Fails loudly if a version was not bumped after a previous publish.
+      # Bump the affected package.json version (and add a changeset) before
+      # merging to main.
+      - name: Publish to GitHub Packages
+        run: pnpm --filter "@apnasite/*" publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

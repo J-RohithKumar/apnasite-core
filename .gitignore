@@ -14,3 +14,6 @@ coverage/
 .vercel
 .changeset/*.md
 !.changeset/README.md
+
+# Generated at pack time by scripts/copy-supabase.mjs
+packages/commerce-core/supabase/

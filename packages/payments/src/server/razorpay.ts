@@ -5,7 +5,6 @@ import type {
   NormalizedWebhookEvent,
   PaymentIntent,
   PaymentIntentInput,
-  PaymentMethod,
   PaymentProvider,
   PluginContext,
   RefundInput,
@@ -14,6 +13,7 @@ import type {
   VerifyPaymentInput,
   WebhookRequest,
 } from "@apnasite/commerce-core/plugins";
+import type { PaymentMethod } from "@apnasite/commerce-core/shared";
 import {
   PaymentConfigError,
   PaymentProviderError,

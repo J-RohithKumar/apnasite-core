@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { formatPaise } from "../shared/money";
-import type { Order, OrderItem, OrderItemStatus, OrderStatus } from "../shared/types";
-import { moveOrder, moveOrderItem } from "./commands";
-import { useRealtimeOrders } from "./use-realtime-orders";
+import { formatPaise } from "../../shared/money";
+import type { Order, OrderItem, OrderItemStatus, OrderStatus } from "../../shared/types";
+import { moveOrder, moveOrderItem } from "../commands";
+import { useRealtimeOrders } from "../use-realtime-orders";
 
 export interface KitchenDisplayProps {
   supabase: SupabaseClient;

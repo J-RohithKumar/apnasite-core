@@ -140,7 +140,7 @@ export function useCatalog({
       );
 
       setItems(
-        ((itemResult.data ?? []) as RawItem[]).map((row) => {
+        ((itemResult.data ?? []) as unknown as RawItem[]).map((row) => {
           const groups = asArray<{ modifier_groups?: RawModifierGroup | null }>(
             row.catalog_item_modifier_groups,
           )

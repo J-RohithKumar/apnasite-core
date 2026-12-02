@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Domain-agnostic catalog, GST billing, POS and KDS primitives for apnasite clients",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/apnasite/apnasite-core.git",
+    "directory": "packages/commerce-core"
+  },
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "supabase", "README.md"],
@@ -46,7 +51,8 @@
     "build": "rimraf dist && tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist supabase",
+    "prepack": "node ../../scripts/copy-supabase.mjs"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
