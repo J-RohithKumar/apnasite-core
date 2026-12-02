@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   publish:
+    # Extra guard so automated version-bump commits never re-trigger this job
+    if: "!startsWith(github.event.head_commit.message, 'chore: bump')"
     runs-on: ubuntu-latest
     permissions:
       contents: write # Required so the bot can commit the bumped package.json back
@@ -53,15 +55,9 @@ jobs:
       - name: Build packages
         run: pnpm build
 
-      # pnpm 9 has no `version` command (it falls through to a package script),
-      # so the bump is done by a small script that edits packages/*/package.json.
       # Only packages touched since the previous commit are bumped; workspace
       # dependents are included so their `workspace:*` range resolves to the
       # new version. Root build config changes bump everything.
-      #
-      # The commit is pushed with GITHUB_TOKEN, which does not re-trigger this
-      # workflow; [skip ci] is belt-and-braces if the token is ever swapped for
-      # a PAT.
       - name: Bump changed package versions
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -73,7 +69,7 @@ jobs:
 
           if [ "$BUMP_ALL" = "true" ]; then
             node scripts/bump-versions.mjs
-          elif [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BEFORE_SHA" ]; then
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
             node scripts/bump-versions.mjs --changed "HEAD^"
           else
             node scripts/bump-versions.mjs --changed "$BEFORE_SHA"
