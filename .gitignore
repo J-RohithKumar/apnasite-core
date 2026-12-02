@@ -13,6 +13,6 @@ coverage/
 !.env.example
 .DS_Store
 .vercel
-
+.npmrc
 # Generated at pack time by scripts/copy-supabase.mjs
 packages/commerce-core/supabase/
