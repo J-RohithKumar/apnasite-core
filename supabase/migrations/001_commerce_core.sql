@@ -568,13 +568,15 @@ as $$
   select coalesce((
     select case s.role
       when 'owner' then true
-      when 'manager' then p_permission <> 'settings.security'
+      when 'manager' then p_permission not in ('settings.security', 'settings.manage')
       when 'cashier' then p_permission in (
-        'orders.create', 'orders.read', 'payments.collect', 'catalog.read', 'kds.read'
+        'orders.create', 'orders.read', 'payments.collect', 'payments.read',
+        'catalog.read', 'kds.read'
       )
       when 'kitchen' then p_permission in ('orders.read', 'kds.read', 'kds.manage', 'catalog.read')
       when 'accountant' then p_permission in (
-        'orders.read', 'billing.read', 'billing.invoice', 'reports.read'
+        'orders.read', 'billing.read', 'billing.invoice', 'billing.credit_note',
+        'payments.read', 'payroll.read', 'expenses.read', 'reports.read'
       )
       when 'rider' then p_permission in ('delivery.read', 'delivery.update')
       else false

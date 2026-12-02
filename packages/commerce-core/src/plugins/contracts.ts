@@ -91,6 +91,8 @@ export interface NormalizedWebhookEvent {
   provider: string;
   eventId: string;
   type: "payment.captured" | "payment.failed" | "refund.processed" | "unknown";
+  /** Provider-supplied hints, e.g. the local order id we put in notes. */
+  metadata?: Record<string, string>;
   payment?: {
     providerOrderId: string;
     providerPaymentId: string;
