@@ -1,11 +1,11 @@
 {
-  "name": "@apnasite/payments",
+  "name": "@apnasite-studio/payments",
   "version": "0.1.1",
   "description": "Razorpay, exact-amount UPI and settlement reconciliation for apnasite clients",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/apnasite/apnasite-core.git",
+    "url": "https://github.com/Apnasite-studio/apnasite-core.git",
     "directory": "packages/payments"
   },
   "type": "module",
@@ -50,7 +50,7 @@
     "access": "restricted"
   },
   "dependencies": {
-    "@apnasite/commerce-core": "workspace:*",
+    "@apnasite-studio/commerce-core": "workspace:*",
     "server-only": "^0.0.1"
   },
   "peerDependencies": {

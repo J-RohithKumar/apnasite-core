@@ -1,4 +1,4 @@
-import type { DeliveryStatus } from "@apnasite/commerce-core/shared";
+import type { DeliveryStatus } from "@apnasite-studio/commerce-core/shared";
 
 const STATUS_ALIASES: Record<string, DeliveryStatus> = {
   pending: "pending",

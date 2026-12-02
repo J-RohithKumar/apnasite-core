@@ -3,7 +3,7 @@ import type {
   PayrollLine,
   PayType,
   VendorExpense,
-} from "@apnasite/commerce-core/shared";
+} from "@apnasite-studio/commerce-core/shared";
 import type { Geofence } from "./geo";
 
 export interface AttendanceSessionView extends AttendanceSession {

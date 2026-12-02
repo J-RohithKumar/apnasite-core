@@ -1,4 +1,4 @@
-import type { Order, OrderItemStatus, OrderStatus } from "@apnasite/commerce-core/shared";
+import type { Order, OrderItemStatus, OrderStatus } from "@apnasite-studio/commerce-core/shared";
 
 export interface StorefrontOutlet {
   id: string;

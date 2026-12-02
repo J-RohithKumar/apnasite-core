@@ -8,4 +8,4 @@ export {
   useCart,
   type UseCartOptions,
   type UseCartResult,
-} from "@apnasite/commerce-core/client";
+} from "@apnasite-studio/commerce-core/client";

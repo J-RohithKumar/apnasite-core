@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PaymentIntent } from "@apnasite/commerce-core/plugins";
+import type { PaymentIntent } from "@apnasite-studio/commerce-core/plugins";
 
 const CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 

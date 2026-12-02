@@ -1,4 +1,4 @@
-import type { PayType } from "@apnasite/commerce-core/shared";
+import type { PayType } from "@apnasite-studio/commerce-core/shared";
 
 export interface PayrollInput {
   payType: PayType;

@@ -1,11 +1,16 @@
-name: Publish @apnasite Packages
+name: Publish @apnasite-studio Packages
 
-# Auto-bumps patch versions and publishes every non-private workspace package
-# under @apnasite/* to GitHub Packages whenever master moves.
+# Auto-bumps changed package versions and publishes them to GitHub Packages
+# whenever master moves. Packages with no changes are left alone.
 on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      bump_all:
+        description: "Bump every package instead of only the changed ones"
+        type: boolean
+        default: false
 
 # Never let two publishes race for the same version.
 concurrency:
@@ -35,7 +40,7 @@ jobs:
         with:
           node-version: 20
           registry-url: "https://npm.pkg.github.com"
-          scope: "@apnasite"
+          scope: "@apnasite-studio"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -50,26 +55,42 @@ jobs:
 
       # pnpm 9 has no `version` command (it falls through to a package script),
       # so the bump is done by a small script that edits packages/*/package.json.
+      # Only packages touched since the previous commit are bumped; workspace
+      # dependents are included so their `workspace:*` range resolves to the
+      # new version. Root build config changes bump everything.
+      #
       # The commit is pushed with GITHUB_TOKEN, which does not re-trigger this
       # workflow; [skip ci] is belt-and-braces if the token is ever swapped for
       # a PAT.
-      - name: Bump package versions
+      - name: Bump changed package versions
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BUMP_ALL: ${{ inputs.bump_all }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          node scripts/bump-versions.mjs
+
+          if [ "$BUMP_ALL" = "true" ]; then
+            node scripts/bump-versions.mjs
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BEFORE_SHA" ]; then
+            node scripts/bump-versions.mjs --changed "HEAD^"
+          else
+            node scripts/bump-versions.mjs --changed "$BEFORE_SHA"
+          fi
+
           git add packages/*/package.json
           if git diff --staged --quiet; then
             echo "No version changes to commit"
             exit 0
           fi
-          git commit -m "chore: bump package versions [skip ci]"
+          git commit -m "chore: bump changed package versions [skip ci]"
           git push origin HEAD:master
 
       # pnpm checks the registry and skips versions that already exist, so a
-      # retried run is safe. Bump scripts/versions before merging if you want a
-      # specific release number.
+      # retried run is safe. A no-change push still runs publish, but every
+      # package is skipped.
       - name: Publish to GitHub Packages
-        run: pnpm --filter "@apnasite/*" publish --no-git-checks
+        run: pnpm --filter "@apnasite-studio/*" publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

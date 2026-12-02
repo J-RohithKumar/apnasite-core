@@ -1,11 +1,11 @@
 {
-  "name": "@apnasite/commerce-core",
+  "name": "@apnasite-studio/commerce-core",
   "version": "0.1.1",
   "description": "Domain-agnostic catalog, GST billing, POS and KDS primitives for apnasite clients",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/apnasite/apnasite-core.git",
+    "url": "https://github.com/Apnasite-studio/apnasite-core.git",
     "directory": "packages/commerce-core"
   },
   "type": "module",

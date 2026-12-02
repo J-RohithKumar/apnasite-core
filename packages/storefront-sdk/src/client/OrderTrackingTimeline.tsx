@@ -1,6 +1,6 @@
 "use client";
 
-import { formatPaise } from "@apnasite/commerce-core/shared";
+import { formatPaise } from "@apnasite-studio/commerce-core/shared";
 import {
   STOREFRONT_ORDER_STEPS,
   STOREFRONT_STATUS_LABELS,

@@ -8,11 +8,11 @@ bucket. Branches inside that client are modelled with `outlet_id`.
 ```
 Client Next.js repo (bespoke UI, Vercel)
         │
-        ├── @apnasite/commerce-core   required
-        ├── @apnasite/storefront-sdk  optional
-        ├── @apnasite/payments        optional
-        ├── @apnasite/delivery        optional
-        └── @apnasite/ops             optional
+        ├── @apnasite-studio/commerce-core   required
+        ├── @apnasite-studio/storefront-sdk  optional
+        ├── @apnasite-studio/payments        optional
+        ├── @apnasite-studio/delivery        optional
+        └── @apnasite-studio/ops             optional
                     │
                     ▼
         Supabase (Postgres + Auth + Realtime + RLS)

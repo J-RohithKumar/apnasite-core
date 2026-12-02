@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Ships the root `supabase/` migrations inside @apnasite/commerce-core.
+ * Ships the root `supabase/` migrations inside @apnasite-studio/commerce-core.
  * npm/pnpm only pack files below the package directory, so the SQL has to be
  * copied in at pack time rather than referenced with a `../` path.
  */

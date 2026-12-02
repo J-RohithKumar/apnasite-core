@@ -75,7 +75,7 @@ importers:
 
   packages/delivery:
     dependencies:
-      '@apnasite/commerce-core':
+      '@apnasite-studio/commerce-core':
         specifier: workspace:*
         version: link:../commerce-core
       server-only:
@@ -103,7 +103,7 @@ importers:
 
   packages/ops:
     dependencies:
-      '@apnasite/commerce-core':
+      '@apnasite-studio/commerce-core':
         specifier: workspace:*
         version: link:../commerce-core
       server-only:
@@ -131,7 +131,7 @@ importers:
 
   packages/payments:
     dependencies:
-      '@apnasite/commerce-core':
+      '@apnasite-studio/commerce-core':
         specifier: workspace:*
         version: link:../commerce-core
       server-only:
@@ -159,7 +159,7 @@ importers:
 
   packages/storefront-sdk:
     dependencies:
-      '@apnasite/commerce-core':
+      '@apnasite-studio/commerce-core':
         specifier: workspace:*
         version: link:../commerce-core
       server-only:

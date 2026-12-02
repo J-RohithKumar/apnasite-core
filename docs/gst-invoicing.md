@@ -50,7 +50,7 @@ supplier's GST state code (`outlets.state_code`) with
 `orders.place_of_supply_state`.
 
 The SQL implementation is `app.split_line_tax()`; the TypeScript mirror is
-`splitLineTax()` in `@apnasite/commerce-core/shared`. They must stay
+`splitLineTax()` in `@apnasite-studio/commerce-core/shared`. They must stay
 bit-identical: amounts are integers, and both use round-half-up on positive
 values. A CI check should compare the two on a table of fixtures.
 

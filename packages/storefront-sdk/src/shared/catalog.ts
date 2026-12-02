@@ -4,7 +4,7 @@ import type {
   Category,
   Modifier,
   ModifierGroup,
-} from "@apnasite/commerce-core/shared";
+} from "@apnasite-studio/commerce-core/shared";
 
 /** PostgREST select string for a storefront-safe catalog read. */
 export const STOREFRONT_CATALOG_SELECT = `id, outlet_id, category_id, kind, name, slug, description,

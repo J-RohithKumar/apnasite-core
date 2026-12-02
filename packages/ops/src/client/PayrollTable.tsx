@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { formatPaise } from "@apnasite/commerce-core/shared";
+import { formatPaise } from "@apnasite-studio/commerce-core/shared";
 import type { PayrollLineView, PayrollRunView } from "../shared/types";
 
 export interface PayrollTableProps {

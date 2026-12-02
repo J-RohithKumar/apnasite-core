@@ -6,7 +6,7 @@ Razorpay secret are not.
 
 ## Export map
 
-`@apnasite/commerce-core` publishes five entries:
+`@apnasite-studio/commerce-core` publishes five entries:
 
 | Entry | Directive | May import | Contains |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Razorpay secret are not.
 
 `server-only` is a real package whose browser export throws at build time. Next.js
 resolves it during bundling, so an accidental
-`import { presignPut } from "@apnasite/commerce-core/server"` inside a
+`import { presignPut } from "@apnasite-studio/commerce-core/server"` inside a
 `"use client"` file fails the build instead of shipping a secret.
 
 ## Rules
@@ -33,7 +33,7 @@ resolves it during bundling, so an accidental
 4. **Add-ons never import `commerce-core/client`.** They implement contracts
    from `commerce-core/plugins` and are composed in the app.
 5. **ESLint enforces the import graph.** See `eslint.config.mjs`:
-   `no-restricted-imports` blocks `@apnasite/*/server` in files that contain
+   `no-restricted-imports` blocks `@apnasite-studio/*/server` in files that contain
    `"use client"` or live under `src/client` / `src/admin`.
 
 ## Environment matrix

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatPaise } from "@apnasite/commerce-core/shared";
+import { formatPaise } from "@apnasite-studio/commerce-core/shared";
 
 export interface UpiPaymentPanelProps {
   uri: string;

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { PluginRegistry } from "@apnasite/commerce-core/plugins";
+import type { PluginRegistry } from "@apnasite-studio/commerce-core/plugins";
 import { createOwnRiderProvider, type OwnRiderOptions } from "./own-rider";
 import {
   createShiprocketCourierProvider,

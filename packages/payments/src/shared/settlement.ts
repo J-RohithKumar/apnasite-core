@@ -1,4 +1,4 @@
-import { toPaise } from "@apnasite/commerce-core/shared";
+import { toPaise } from "@apnasite-studio/commerce-core/shared";
 import type { SettlementProvider, SettlementRow, SettlementSummary } from "./types";
 
 /** RFC 4180-ish parser: quotes, escaped quotes, CRLF and embedded newlines. */

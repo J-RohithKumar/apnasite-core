@@ -12,8 +12,8 @@ import type {
   VerifiedPayment,
   VerifyPaymentInput,
   WebhookRequest,
-} from "@apnasite/commerce-core/plugins";
-import type { PaymentMethod } from "@apnasite/commerce-core/shared";
+} from "@apnasite-studio/commerce-core/plugins";
+import type { PaymentMethod } from "@apnasite-studio/commerce-core/shared";
 import {
   PaymentConfigError,
   PaymentProviderError,

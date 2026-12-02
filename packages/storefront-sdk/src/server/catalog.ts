@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CatalogItem } from "@apnasite/commerce-core/shared";
+import type { CatalogItem } from "@apnasite-studio/commerce-core/shared";
 import {
   STOREFRONT_CATALOG_SELECT,
   mapStorefrontCategory,

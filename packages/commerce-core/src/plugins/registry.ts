@@ -26,7 +26,7 @@ export interface PluginRegistryOptions {
 
 /**
  * Composition root for add-ons. commerce-core owns this class and never
- * imports @apnasite/payments or @apnasite/delivery, so the dependency arrow
+ * imports @apnasite-studio/payments or @apnasite-studio/delivery, so the dependency arrow
  * always points into core.
  */
 export class PluginRegistry {

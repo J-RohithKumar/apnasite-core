@@ -22,12 +22,12 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
-      "@apnasite/commerce-core": ["packages/commerce-core/src/shared/index.ts"],
-      "@apnasite/commerce-core/shared": ["packages/commerce-core/src/shared/index.ts"],
-      "@apnasite/commerce-core/plugins": ["packages/commerce-core/src/plugins/index.ts"],
-      "@apnasite/commerce-core/client": ["packages/commerce-core/src/client/index.ts"],
-      "@apnasite/commerce-core/server": ["packages/commerce-core/src/server/index.ts"],
-      "@apnasite/commerce-core/admin": ["packages/commerce-core/src/admin/index.ts"]
+      "@apnasite-studio/commerce-core": ["packages/commerce-core/src/shared/index.ts"],
+      "@apnasite-studio/commerce-core/shared": ["packages/commerce-core/src/shared/index.ts"],
+      "@apnasite-studio/commerce-core/plugins": ["packages/commerce-core/src/plugins/index.ts"],
+      "@apnasite-studio/commerce-core/client": ["packages/commerce-core/src/client/index.ts"],
+      "@apnasite-studio/commerce-core/server": ["packages/commerce-core/src/server/index.ts"],
+      "@apnasite-studio/commerce-core/admin": ["packages/commerce-core/src/admin/index.ts"]
     }
   }
 }

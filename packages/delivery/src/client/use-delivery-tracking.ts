@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { DeliveryStatus } from "@apnasite/commerce-core/shared";
+import type { DeliveryStatus } from "@apnasite-studio/commerce-core/shared";
 
 export interface DeliveryTrackingView {
   orderNumber: number;

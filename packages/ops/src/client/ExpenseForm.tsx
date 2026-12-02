@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { formatPaise, toPaise } from "@apnasite/commerce-core/shared";
+import { formatPaise, toPaise } from "@apnasite-studio/commerce-core/shared";
 import { addVendorExpense } from "./expense-actions";
 import type { AddVendorExpenseInput, VendorExpenseView } from "../shared/types";
 

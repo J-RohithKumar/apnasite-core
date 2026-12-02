@@ -4,10 +4,10 @@ const external = [
   "react",
   "server-only",
   "@supabase/supabase-js",
-  "@apnasite/commerce-core",
-  "@apnasite/commerce-core/shared",
-  "@apnasite/commerce-core/plugins",
-  "@apnasite/commerce-core/server",
+  "@apnasite-studio/commerce-core",
+  "@apnasite-studio/commerce-core/shared",
+  "@apnasite-studio/commerce-core/plugins",
+  "@apnasite-studio/commerce-core/server",
 ];
 
 const base = {

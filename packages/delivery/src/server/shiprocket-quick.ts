@@ -8,7 +8,7 @@ import type {
   NormalizedDeliveryEvent,
   PluginContext,
   WebhookRequest,
-} from "@apnasite/commerce-core/plugins";
+} from "@apnasite-studio/commerce-core/plugins";
 import { mapDeliveryStatus } from "../shared/status";
 import {
   DeliveryProviderError,

@@ -1,6 +1,6 @@
 "use client";
 
-import type { DeliveryStatus } from "@apnasite/commerce-core/shared";
+import type { DeliveryStatus } from "@apnasite-studio/commerce-core/shared";
 import {
   DELIVERY_STATUS_LABELS,
   DELIVERY_STATUS_ORDER,

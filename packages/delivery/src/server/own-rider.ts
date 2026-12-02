@@ -8,8 +8,8 @@ import type {
   NormalizedDeliveryEvent,
   PluginContext,
   WebhookRequest,
-} from "@apnasite/commerce-core/plugins";
-import { formatPaise } from "@apnasite/commerce-core/shared";
+} from "@apnasite-studio/commerce-core/plugins";
+import { formatPaise } from "@apnasite-studio/commerce-core/shared";
 import { buildWhatsAppLink, mapDeliveryStatus } from "../shared/status";
 import { DeliveryProviderError, readOwnRiderConfig, type OwnRiderConfig } from "./env";
 import { pickString } from "./http";

@@ -2,7 +2,7 @@ packages:
   - "packages/*"
   - "apps/*"
 
-# Keep peer versions aligned across every client repo that installs @apnasite/*.
+# Keep peer versions aligned across every client repo that installs @apnasite-studio/*.
 # pnpm 9 catalogs are consumed with `"react": "catalog:"` in client repos.
 catalog:
   "@supabase/ssr": "^0.5.2"

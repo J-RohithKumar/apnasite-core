@@ -5,7 +5,7 @@ import type {
   PaymentProvider,
   PluginContext,
   WebhookRequest,
-} from "@apnasite/commerce-core/plugins";
+} from "@apnasite-studio/commerce-core/plugins";
 
 export interface PaymentWebhookOptions {
   supabase: SupabaseClient;

@@ -1,11 +1,11 @@
 {
-  "name": "@apnasite/storefront-sdk",
+  "name": "@apnasite-studio/storefront-sdk",
   "version": "0.1.1",
   "description": "Customer storefront hooks and helpers for apnasite commerce outlets",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/apnasite/apnasite-core.git",
+    "url": "https://github.com/Apnasite-studio/apnasite-core.git",
     "directory": "packages/storefront-sdk"
   },
   "type": "module",
@@ -50,7 +50,7 @@
     "access": "restricted"
   },
   "dependencies": {
-    "@apnasite/commerce-core": "workspace:*",
+    "@apnasite-studio/commerce-core": "workspace:*",
     "server-only": "^0.0.1"
   },
   "peerDependencies": {
