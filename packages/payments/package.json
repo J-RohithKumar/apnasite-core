@@ -1,6 +1,6 @@
 {
   "name": "@apnasite-studio/payments",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Razorpay, exact-amount UPI and settlement reconciliation for apnasite clients",
   "license": "UNLICENSED",
   "repository": {

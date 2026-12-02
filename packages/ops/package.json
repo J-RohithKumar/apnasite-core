@@ -1,6 +1,6 @@
 {
   "name": "@apnasite-studio/ops",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Geo-fenced attendance, payroll and vendor expenses for apnasite clients",
   "license": "UNLICENSED",
   "repository": {
