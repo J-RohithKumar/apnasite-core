@@ -1,10 +1,10 @@
 name: Publish @apnasite Packages
 
-# Publishes every non-private workspace package under @apnasite/* to GitHub
-# Packages whenever main (or the legacy master branch) moves.
+# Auto-bumps patch versions and publishes every non-private workspace package
+# under @apnasite/* to GitHub Packages whenever master moves.
 on:
   push:
-    branches: [main, master]
+    branches: [master]
   workflow_dispatch:
 
 # Never let two publishes race for the same version.
@@ -16,11 +16,14 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write # Required so the bot can commit the bumped package.json back
       packages: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -45,9 +48,27 @@ jobs:
       - name: Build packages
         run: pnpm build
 
-      # Fails loudly if a version was not bumped after a previous publish.
-      # Bump the affected package.json version (and add a changeset) before
-      # merging to main.
+      # pnpm 9 has no `version` command (it falls through to a package script),
+      # so the bump is done by a small script that edits packages/*/package.json.
+      # The commit is pushed with GITHUB_TOKEN, which does not re-trigger this
+      # workflow; [skip ci] is belt-and-braces if the token is ever swapped for
+      # a PAT.
+      - name: Bump package versions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          node scripts/bump-versions.mjs
+          git add packages/*/package.json
+          if git diff --staged --quiet; then
+            echo "No version changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: bump package versions [skip ci]"
+          git push origin HEAD:master
+
+      # pnpm checks the registry and skips versions that already exist, so a
+      # retried run is safe. Bump scripts/versions before merging if you want a
+      # specific release number.
       - name: Publish to GitHub Packages
         run: pnpm --filter "@apnasite/*" publish --no-git-checks
         env:
