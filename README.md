@@ -48,6 +48,7 @@ scripts/            build-time helpers
 corepack enable
 pnpm install
 pnpm typecheck
+pnpm test
 pnpm build
 ```
 
@@ -137,6 +138,25 @@ Razorpay secrets never enter a client bundle. See
   still records taxable turnover.
 
 See [`docs/gst-invoicing.md`](docs/gst-invoicing.md) for the full rules.
+
+## Tests
+
+```bash
+pnpm test          # one run
+pnpm test:watch    # watch mode
+```
+
+Vitest runs against TypeScript sources, so no build is required. The suite covers
+the pure, highest-risk logic:
+
+| Package | Covered |
+| --- | --- |
+| `commerce-core` | paise parsing/rounding, GST splitting and inclusive pricing, order and item state machines |
+| `payments` | UPI deep links and amount formatting, Razorpay/aggregator settlement CSV parsing |
+| `ops` | payroll computation (daily/monthly/hourly, overtime), haversine and geofence checks |
+
+Both CI workflows run `pnpm typecheck`, `pnpm test` and `pnpm build` before a
+release is opened or published.
 
 ## Releases
 

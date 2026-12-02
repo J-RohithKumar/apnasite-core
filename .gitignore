@@ -6,6 +6,7 @@ out/
 coverage/
 .turbo/
 *.tsbuildinfo
+*.log
 .env
 .env.local
 .env.*.local
