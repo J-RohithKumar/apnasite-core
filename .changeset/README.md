@@ -28,3 +28,8 @@ you merge the Version Packages PR, so local branches never diverge because of an
 automatic release commit.
 
 Use `pnpm changeset status` to preview what the next release will contain.
+
+The repository must define an Actions secret named `RELEASE_TOKEN` with
+contents and pull-request write access. The workflow uses it to push the
+release branch and open the Version Packages PR, because the repository's
+`GITHUB_TOKEN` policy does not permit Actions to create pull requests.
